@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ethics Issue Spotter — LAW 5642</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚖</text></svg>">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.26.9/babel.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { min-height: 100vh; -webkit-font-smoothing: antialiased; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState } = React;
+
+    const RULES = [
+      { id: "1.1", label: "Rule 1.1 — Competence", short: "Competence" },
+      { id: "1.4", label: "Rule 1.4 — Communication", short: "Communication" },
+      { id: "1.5", label: "Rule 1.5 — Reasonable Fees", short: "Fees" },
+      { id: "1.6", label: "Rule 1.6 — Confidentiality", short: "Confidentiality" },
+      { id: "2.1", label: "Rule 2.1 — Independent Judgment", short: "Judgment" },
+      { id: "3.3", label: "Rule 3.3 — Candor to Tribunal", short: "Candor" },
+      { id: "5.1", label: "Rule 5.1 — Supervisory Responsibility", short: "Supervision (Lawyers)" },
+      { id: "5.3", label: "Rule 5.3 — Nonlawyer Assistance", short: "Supervision (Nonlawyers)" },
+    ];
+
+    const SCENARIOS = [
+      {
+        id: 1,
+        title: "The Overwhelmed Associate",
+        text: "Jordan, a second-year associate at a mid-size firm, is drowning in discovery for a products liability case. To speed things up, Jordan copies several confidential client emails — including references to a proprietary manufacturing process and employee health complaints — into the free version of ChatGPT and asks it to summarize the key issues. The AI produces a polished summary. Jordan drops it into the memo without verifying the characterizations and sends it to the partner. Nobody reviews the AI's privacy policy or checks whether inputs are used for model training.",
+        correct: ["1.1", "1.6", "3.3", "5.3"],
+        explanations: {
+          "1.1": "Jordan used an AI tool without understanding its limitations — including that it might mischaracterize legal issues or fabricate details. Competence requires understanding the tool's risks before relying on it.",
+          "1.6": "Confidential client information (proprietary process, health complaints) was entered into a free public AI tool without reviewing the platform's data retention or training policies. This is a clear Rule 1.6 issue.",
+          "3.3": "Jordan included unverified AI characterizations in a memo that could inform court filings. Failing to verify AI-generated legal analysis risks presenting inaccurate information to the tribunal.",
+          "5.3": "AI is a nonlawyer tool that requires supervision under Rule 5.3. Nobody reviewed the AI's output or ensured proper handling of the data — a supervision failure.",
+        },
+      },
+      {
+        id: 2,
+        title: "The Hands-Off Partner",
+        text: "Maria, a senior partner, tells her junior associate Alex to \"use that AI thing\" to draft a motion to compel. She gives Alex no guidance on which tool to use, how to verify the output, or what the firm's AI policy requires. Alex uses ChatGPT to generate the entire motion, including case citations. The draft looks impressive — proper formatting, confident language, Bluebook citations. Maria glances at it for two minutes, signs it, and files it with the court. Three of the five cited cases don't exist.",
+        correct: ["1.1", "3.3", "5.1"],
+        explanations: {
+          "1.1": "Both Maria and Alex demonstrate competence failures. Alex used AI without understanding it could hallucinate citations. Maria failed to maintain competence by not understanding the tool's risks or establishing proper verification protocols.",
+          "3.3": "Filing a motion with fabricated case citations directly violates the duty of candor to the tribunal. Both the drafting attorney and the signing attorney bear responsibility.",
+          "5.1": "Maria, as the supervising partner, failed her duty under Rule 5.1. She gave no guidance on AI use, didn't establish verification procedures, and performed only a cursory review before filing. Supervisory responsibility requires ensuring those under you comply with ethical rules.",
+        },
+      },
+      {
+        id: 3,
+        title: "The Efficient Biller",
+        text: "Carlos is a solo practitioner who uses an AI tool to draft a complex commercial lease. The AI produces an excellent first draft in 45 minutes. Carlos spends another 2 hours reviewing, editing, and customizing it. Total time: about 3 hours. Before AI, this work would have taken Carlos roughly 12 hours. Carlos bills the client for 10 hours, reasoning that the lease is \"worth\" at least that much to the client. He doesn't mention the AI assistance in any communication with the client.",
+        correct: ["1.4", "1.5"],
+        explanations: {
+          "1.4": "Carlos failed to inform the client about a significant aspect of the representation — that AI substantially assisted with the drafting. While not every AI use requires disclosure, using AI to replace what would have been 12 hours of attorney work is significant enough to warrant communication.",
+          "1.5": "Billing 10 hours for 3 hours of work violates the duty of reasonable fees. While value-based billing is permissible, misrepresenting the time spent is not. Carlos cannot bill for the phantom hours he would have spent without AI.",
+        },
+      },
+      {
+        id: 4,
+        title: "The Pressured Public Defender",
+        text: "Danielle, a public defender with 150 active cases, uses a free AI chatbot to draft a sentencing memorandum for a client facing drug charges. She inputs the client's full criminal history, details of childhood trauma, and psychiatric evaluation results. The AI produces a compelling narrative with supporting case law. Danielle notices that two of the citations look slightly off — the case names seem real but the volume numbers are unfamiliar. Under deadline pressure, she decides they're \"probably fine\" and files the memo. She also uses the AI's recommended sentencing arguments without evaluating whether they're the strongest strategy for her specific client's circumstances.",
+        correct: ["1.1", "1.6", "2.1", "3.3"],
+        explanations: {
+          "1.1": "Danielle used AI without adequately understanding its propensity to hallucinate citations. Recognizing that citations 'look slightly off' and filing anyway compounds the competence failure.",
+          "1.6": "Highly sensitive client information — criminal history, childhood trauma, psychiatric records — was entered into a free AI chatbot. This is among the most sensitive data a lawyer handles, making the confidentiality violation particularly serious.",
+          "2.1": "Danielle adopted the AI's sentencing arguments without independent evaluation of whether they served her client's best interests. Rule 2.1 requires the lawyer to exercise independent professional judgment, not defer to an AI's generic strategy.",
+          "3.3": "Filing a memo with citations she suspected were inaccurate violates the duty of candor. 'Probably fine' is not verification. A lawyer must confirm that cited authority actually exists and supports the propositions for which it is cited.",
+        },
+      },
+    ];
+
+    function Checkbox({ checked, onChange, label }) {
+      return (
+        <div onClick={onChange} style={{
+          display: "flex", alignItems: "center", gap: "10px",
+          padding: "10px 14px", borderRadius: "6px", cursor: "pointer",
+          transition: "all 0.15s ease",
+          background: checked ? "rgba(180, 155, 80, 0.12)" : "rgba(255,255,255,0.03)",
+          border: checked ? "1px solid rgba(180, 155, 80, 0.4)" : "1px solid rgba(255,255,255,0.1)",
+          userSelect: "none",
+        }}>
+          <div style={{
+            width: "20px", height: "20px", borderRadius: "4px",
+            border: checked ? "2px solid #b49b50" : "2px solid rgba(255,255,255,0.3)",
+            background: checked ? "#b49b50" : "transparent",
+            display: "flex", alignItems: "center", justifyContent: "center",
+            flexShrink: 0, transition: "all 0.15s ease",
+          }}>
+            {checked && (
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <path d="M2 6L5 9L10 3" stroke="#1a2332" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            )}
+          </div>
+          <span style={{ color: "#c8d0dc", fontSize: "14px", lineHeight: "1.4" }}>{label}</span>
+        </div>
+      );
+    }
+
+    function ResultTag({ rule, isCorrect, wasSelected, explanation }) {
+      const bg = isCorrect && wasSelected ? "rgba(80, 180, 100, 0.15)"
+        : isCorrect && !wasSelected ? "rgba(220, 120, 60, 0.15)"
+        : "rgba(200, 60, 60, 0.15)";
+      const border = isCorrect && wasSelected ? "1px solid rgba(80, 180, 100, 0.4)"
+        : isCorrect && !wasSelected ? "1px solid rgba(220, 120, 60, 0.4)"
+        : "1px solid rgba(200, 60, 60, 0.4)";
+      const icon = isCorrect && wasSelected ? "✓"
+        : isCorrect && !wasSelected ? "✗ Missed"
+        : "✗ Not applicable";
+      const iconColor = isCorrect && wasSelected ? "#50b464"
+        : isCorrect && !wasSelected ? "#dc783c" : "#c83c3c";
+
+      if (!isCorrect && !wasSelected) return null;
+
+      return (
+        <div style={{ background: bg, border, borderRadius: "8px", padding: "12px 16px", marginBottom: "8px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: explanation ? "6px" : 0 }}>
+            <span style={{ color: iconColor, fontWeight: 700, fontSize: "13px", fontFamily: "'JetBrains Mono', monospace" }}>{icon}</span>
+            <span style={{ color: "#e0e6ee", fontWeight: 600, fontSize: "14px" }}>Rule {rule.id} — {rule.short}</span>
+          </div>
+          {explanation && (
+            <p style={{ color: "#a0aab8", fontSize: "13px", lineHeight: "1.5", margin: 0, paddingLeft: "28px" }}>{explanation}</p>
+          )}
+        </div>
+      );
+    }
+
+    function App() {
+      const [currentScenario, setCurrentScenario] = useState(0);
+      const [selected, setSelected] = useState([]);
+      const [submitted, setSubmitted] = useState(false);
+      const [scores, setScores] = useState([]);
+      const [started, setStarted] = useState(false);
+
+      const scenario = SCENARIOS[currentScenario];
+      const isFinished = currentScenario >= SCENARIOS.length;
+
+      const toggleRule = (ruleId) => {
+        if (submitted) return;
+        setSelected(prev => prev.includes(ruleId) ? prev.filter(r => r !== ruleId) : [...prev, ruleId]);
+      };
+
+      const handleSubmit = () => {
+        const correct = scenario.correct;
+        const hits = selected.filter(r => correct.includes(r)).length;
+        const falsePositives = selected.filter(r => !correct.includes(r)).length;
+        const total = correct.length;
+        const score = Math.max(0, hits - falsePositives);
+        setScores(prev => [...prev, { hits, falsePositives, total, score, maxScore: total }]);
+        setSubmitted(true);
+      };
+
+      const handleNext = () => {
+        setCurrentScenario(prev => prev + 1);
+        setSelected([]);
+        setSubmitted(false);
+      };
+
+      const totalScore = scores.reduce((a, s) => a + s.score, 0);
+      const totalPossible = scores.reduce((a, s) => a + s.maxScore, 0);
+
+      // START SCREEN
+      if (!started) {
+        return (
+          <div style={{ minHeight: "100vh", background: "linear-gradient(145deg, #0f1923 0%, #1a2a3d 50%, #0f1923 100%)", display: "flex", alignItems: "center", justifyContent: "center", padding: "24px", fontFamily: "'Georgia', 'Times New Roman', serif" }}>
+            <div style={{ maxWidth: "560px", textAlign: "center" }}>
+              <div style={{ width: "64px", height: "64px", borderRadius: "50%", background: "linear-gradient(135deg, #b49b50, #8a7530)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 28px", fontSize: "28px" }}>⚖</div>
+              <h1 style={{ color: "#e8dcc8", fontSize: "32px", fontWeight: 400, letterSpacing: "0.5px", margin: "0 0 8px" }}>Ethics Issue Spotter</h1>
+              <p style={{ color: "#b49b50", fontSize: "14px", fontFamily: "'JetBrains Mono', monospace", letterSpacing: "2px", textTransform: "uppercase", margin: "0 0 32px" }}>LAW 5642 · Module 8</p>
+              <p style={{ color: "#8a96a8", fontSize: "16px", lineHeight: "1.7", margin: "0 0 40px" }}>
+                You'll read four scenarios involving lawyers using AI. For each one, identify which Model Rules of Professional Conduct are implicated. Select all that apply, then submit to see how you did.
+              </p>
+              <button onClick={() => setStarted(true)} style={{ background: "linear-gradient(135deg, #b49b50, #96803a)", color: "#1a2332", border: "none", padding: "14px 48px", borderRadius: "8px", fontSize: "16px", fontWeight: 700, cursor: "pointer", fontFamily: "'Georgia', serif", letterSpacing: "0.5px" }}>
+                Begin
+              </button>
+            </div>
+          </div>
+        );
+      }
+
+      // RESULTS SCREEN
+      if (isFinished) {
+        const pct = Math.round((totalScore / totalPossible) * 100);
+        return (
+          <div style={{ minHeight: "100vh", background: "linear-gradient(145deg, #0f1923 0%, #1a2a3d 50%, #0f1923 100%)", display: "flex", alignItems: "center", justifyContent: "center", padding: "24px", fontFamily: "'Georgia', 'Times New Roman', serif" }}>
+            <div style={{ maxWidth: "520px", textAlign: "center" }}>
+              <div style={{ width: "80px", height: "80px", borderRadius: "50%", background: pct >= 70 ? "rgba(80,180,100,0.15)" : "rgba(220,120,60,0.15)", border: pct >= 70 ? "2px solid rgba(80,180,100,0.4)" : "2px solid rgba(220,120,60,0.4)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 24px" }}>
+                <span style={{ color: pct >= 70 ? "#50b464" : "#dc783c", fontSize: "28px", fontWeight: 700, fontFamily: "'JetBrains Mono', monospace" }}>{totalScore}/{totalPossible}</span>
+              </div>
+              <h1 style={{ color: "#e8dcc8", fontSize: "28px", fontWeight: 400, margin: "0 0 12px" }}>Complete</h1>
+              <p style={{ color: "#8a96a8", fontSize: "16px", lineHeight: "1.6", margin: "0 0 32px" }}>
+                {pct >= 85 ? "Excellent issue-spotting. You identified the key ethical obligations across all four scenarios."
+                  : pct >= 60 ? "Good work. You caught most of the issues. Pay attention to the rules you missed — those are the ones that trip up lawyers in practice."
+                  : "There are some gaps to fill. The rules you missed in these scenarios are exactly the ones we're covering today. Take note of the explanations."}
+              </p>
+              <div style={{ textAlign: "left", marginBottom: "32px" }}>
+                {scores.map((s, i) => (
+                  <div key={i} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 16px", background: "rgba(255,255,255,0.03)", borderRadius: "6px", marginBottom: "6px", border: "1px solid rgba(255,255,255,0.06)" }}>
+                    <span style={{ color: "#c8d0dc", fontSize: "14px" }}>Scenario {i + 1}: {SCENARIOS[i].title}</span>
+                    <span style={{ color: s.score === s.maxScore ? "#50b464" : "#b49b50", fontFamily: "'JetBrains Mono', monospace", fontSize: "14px", fontWeight: 600 }}>
+                      {s.hits}/{s.total} caught{s.falsePositives > 0 && ` · ${s.falsePositives} extra`}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <button onClick={() => { setCurrentScenario(0); setSelected([]); setSubmitted(false); setScores([]); }} style={{ background: "transparent", color: "#b49b50", border: "1px solid rgba(180,155,80,0.4)", padding: "12px 36px", borderRadius: "8px", fontSize: "14px", cursor: "pointer", fontFamily: "'Georgia', serif" }}>
+                Try Again
+              </button>
+            </div>
+          </div>
+        );
+      }
+
+      // SCENARIO SCREEN
+      return (
+        <div style={{ minHeight: "100vh", background: "linear-gradient(145deg, #0f1923 0%, #1a2a3d 50%, #0f1923 100%)", padding: "24px", fontFamily: "'Georgia', 'Times New Roman', serif" }}>
+          <div style={{ maxWidth: "760px", margin: "0 auto" }}>
+            {/* Header */}
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "24px", paddingBottom: "16px", borderBottom: "1px solid rgba(255,255,255,0.08)" }}>
+              <span style={{ color: "#b49b50", fontSize: "11px", fontFamily: "'JetBrains Mono', monospace", letterSpacing: "2px", textTransform: "uppercase" }}>Ethics Issue Spotter</span>
+              <span style={{ color: "#6a7a8e", fontSize: "13px", fontFamily: "'JetBrains Mono', monospace" }}>
+                Scenario {currentScenario + 1} of {SCENARIOS.length}
+                {scores.length > 0 && ` · Score: ${totalScore}/${totalPossible}`}
+              </span>
+            </div>
+
+            {/* Progress bar */}
+            <div style={{ height: "3px", background: "rgba(255,255,255,0.06)", borderRadius: "2px", marginBottom: "28px", overflow: "hidden" }}>
+              <div style={{ height: "100%", width: `${((currentScenario + (submitted ? 1 : 0)) / SCENARIOS.length) * 100}%`, background: "linear-gradient(90deg, #b49b50, #d4b960)", borderRadius: "2px", transition: "width 0.4s ease" }} />
+            </div>
+
+            {/* Scenario Card */}
+            <div style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: "12px", padding: "28px", marginBottom: "24px" }}>
+              <h2 style={{ color: "#e8dcc8", fontSize: "20px", fontWeight: 400, margin: "0 0 4px" }}>{scenario.title}</h2>
+              <div style={{ width: "40px", height: "2px", background: "#b49b50", marginBottom: "16px" }} />
+              <p style={{ color: "#a0aab8", fontSize: "15px", lineHeight: "1.75", margin: 0 }}>{scenario.text}</p>
+            </div>
+
+            {/* Rule Selection */}
+            <div style={{ marginBottom: "24px" }}>
+              <h3 style={{ color: "#8a96a8", fontSize: "12px", fontFamily: "'JetBrains Mono', monospace", letterSpacing: "1.5px", textTransform: "uppercase", margin: "0 0 12px" }}>
+                Which Model Rules are implicated? Select all that apply.
+              </h3>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px" }}>
+                {RULES.map(rule => (
+                  <Checkbox key={rule.id} checked={selected.includes(rule.id)} onChange={() => toggleRule(rule.id)} label={rule.label} />
+                ))}
+              </div>
+            </div>
+
+            {/* Submit or Results */}
+            {!submitted ? (
+              <button onClick={handleSubmit} disabled={selected.length === 0} style={{
+                background: selected.length === 0 ? "rgba(180,155,80,0.2)" : "linear-gradient(135deg, #b49b50, #96803a)",
+                color: selected.length === 0 ? "#6a7a8e" : "#1a2332",
+                border: "none", padding: "14px 40px", borderRadius: "8px", fontSize: "15px",
+                fontWeight: 700, cursor: selected.length === 0 ? "default" : "pointer",
+                fontFamily: "'Georgia', serif", width: "100%",
+              }}>
+                Check My Answer
+              </button>
+            ) : (
+              <div>
+                <div style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: "12px", padding: "24px", marginBottom: "20px" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "16px" }}>
+                    <span style={{ color: "#e8dcc8", fontSize: "15px", fontWeight: 600 }}>Results</span>
+                    <span style={{ color: "#b49b50", fontSize: "13px", fontFamily: "'JetBrains Mono', monospace", background: "rgba(180,155,80,0.1)", padding: "3px 10px", borderRadius: "4px" }}>
+                      {scores[scores.length - 1]?.hits}/{scenario.correct.length} identified
+                    </span>
+                  </div>
+                  {RULES.map(rule => {
+                    const isCorrect = scenario.correct.includes(rule.id);
+                    const wasSelected = selected.includes(rule.id);
+                    if (!isCorrect && !wasSelected) return null;
+                    return (
+                      <ResultTag key={rule.id} rule={rule} isCorrect={isCorrect} wasSelected={wasSelected}
+                        explanation={isCorrect ? scenario.explanations[rule.id] : wasSelected ? "This rule is not directly implicated in this scenario." : null} />
+                    );
+                  })}
+                </div>
+                <button onClick={handleNext} style={{ background: "linear-gradient(135deg, #b49b50, #96803a)", color: "#1a2332", border: "none", padding: "14px 40px", borderRadius: "8px", fontSize: "15px", fontWeight: 700, cursor: "pointer", fontFamily: "'Georgia', serif", width: "100%" }}>
+                  {currentScenario < SCENARIOS.length - 1 ? "Next Scenario →" : "See Final Results"}
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
